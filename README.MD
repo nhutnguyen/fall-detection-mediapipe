@@ -1,0 +1,153 @@
+# Bài tập 01 – Phát hiện té ngã bằng MediaPipe Pose
+
+Môn COSC63090 – Thị giác máy tính. Từ video một người, code tìm khung xương bằng MediaPipe Pose rồi dùng luật tự viết để báo `TE NGA`.
+
+## 1. Cài đặt
+
+```bash
+python3 -m venv ./venv
+source ./venv/bin/activate
+pip install -r requirements.txt
+```
+
+Chạy mọi lệnh dưới đây tại thư mục `BaiTap01`, sau khi đã `activate`.
+
+## 2. Dữ liệu test
+
+Bộ [GMDCSA-24](https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos) nằm trong `GMDCSA24/`: 160 clip do 4 người đóng, gồm 79 clip ngã (`Fall`) và 81 clip sinh hoạt (`ADL`).
+
+```
+GMDCSA24/
+└── Subject 1 … Subject 4/
+    ├── Fall/01.mp4 …    clip ngã
+    ├── ADL/01.mp4 …     clip sinh hoạt
+    ├── Fall.csv         mô tả và mốc thời gian từng clip ngã
+    └── ADL.csv          mô tả và mốc thời gian từng clip sinh hoạt
+```
+
+Dữ liệu không kèm trong kho code. Tải về (khoảng 2 GB):
+
+```bash
+git clone --depth 1 https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos.git GMDCSA24
+```
+
+### Clip mẫu nên thử
+
+| Clip | Nội dung | Bản đầu | Bản sửa |
+|---|---|---|---|
+| `Subject 2/Fall/23.mp4` | Đang đứng thì ngã nghiêng | Báo đúng | Báo đúng |
+| `Subject 2/Fall/01.mp4` | Ngã nghiêng xuống sàn | **Bỏ sót** | Báo đúng |
+| `Subject 4/Fall/05.mp4` | Đang ngồi trên giường thì ngã | **Bỏ sót** | **Bỏ sót** |
+| `Subject 4/ADL/05.mp4` | Chống đẩy | **Báo nhầm** | **Báo nhầm** |
+| `Subject 2/ADL/12.mp4` | Nằm sấp xuống giường ngủ | Không báo (đúng) | **Báo nhầm** |
+
+*Bản đầu*: `NHO_MOI_KHUNG = False`. *Bản sửa*: `NHO_MOI_KHUNG = True`. Đổi ở đầu `nhan_dang_te_nga.py`; mặc định là bản đầu.
+
+## 3. Cách chạy
+
+### Nhận dạng té ngã trên một video
+
+```bash
+python nhan_dang_te_nga.py "GMDCSA24/Subject 2/Fall/23.mp4"      # lưu ra video_ra.mp4
+python nhan_dang_te_nga.py                                       # camera, bấm q để dừng
+python te_nga_nhieu_nguoi.py "GMDCSA24/Subject 2/Fall/23.mp4"    # bản nhiều người
+```
+
+Người trong video cần đứng thẳng trong 30 khung hình đầu để code đo `KC_DUNG_THANG` (chỉ áp dụng cho `nhan_dang_te_nga.py`). Hai file cùng ghi ra `video_ra.mp4`, lần chạy sau ghi đè lần trước.
+
+### Test trên toàn bộ GMDCSA24
+
+```bash
+python test_gmdcsa24.py               # lần đầu vài phút, các lần sau vài giây
+python test_gmdcsa24.py --lam-moi     # trích lại khung xương từ đầu
+```
+
+Kết quả nằm trong `ket_qua_test/`:
+
+- `tong_hop.csv`: TP, FN, FP, TN và các độ đo chung, theo từng người và từng tình huống ngã.
+- `chi_tiet.csv`: mỗi dòng một clip, gồm nhãn thật, kết quả đoán, giây báo động.
+- `khung_xuong/*.npz`: tọa độ 33 điểm mốc của từng clip, để lần sau không phải chạy lại MediaPipe.
+
+Chạy bằng pytest (kiểm tra đủ clip và số liệu nhất quán, không chấm độ chính xác):
+
+```bash
+pip install pytest
+python -m pytest test_gmdcsa24.py
+```
+
+### Xem khung xương trực tiếp, không lưu file
+
+```bash
+python xem_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 6          # dừng ở giây 6
+python xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4"      # phát cả video
+python xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 3 6  # phát từ giây 3 đến giây 6
+```
+
+| Phím | `xem_khung_xuong.py` | `xem_video_khung_xuong.py` |
+|---|---|---|
+| Cách | Phát / dừng | Dừng / phát |
+| `d` | Tới 1 khung hình | Tới 1 khung hình (khi đang dừng) |
+| `a` | Lùi 1 khung hình | – |
+| `r` | – | Phát lại |
+| `q`, Esc | Thoát | Thoát |
+
+### Đọc một file `.npz`
+
+```bash
+python test_doc_file_npz.py
+```
+
+Đổi clip và số giây bằng `FILE` và `GIAY` ở đầu file. Cần chạy `test_gmdcsa24.py` trước. Trong file có `a` dạng (số khung hình, 33 điểm, x và y) và `fps`. Tọa độ là tỉ lệ so với kích thước ảnh, y càng lớn thì càng thấp; `NaN` là khung hình không thấy người.
+
+### Thí nghiệm vai trò từng bước của luật
+
+Trong `thi_nghiem_te_nga.py`, đặt `THU_MUC_LUU = 'ket_qua_test/khung_xuong'` để dùng lại khung xương đã trích, rồi chạy:
+
+```bash
+python thi_nghiem_te_nga.py
+```
+
+## 4. Luật té ngã
+
+1. **Thân gập:** khoảng cách dọc vai–hông (điểm 11 và 23) nhỏ hơn 0,7 lần `KC_DUNG_THANG`.
+2. **Nghi té ngã:** hông hạ hơn `HONG_HA` = 0,5 lần `KC_DUNG_THANG` trong `CUA_SO_NGA` = 0,7 giây.
+3. **Té ngã:** thân vẫn gập sau `NAM_YEN` = 2 giây. Đứng thẳng lại thì hủy.
+
+Bản đầu chỉ nhớ vị trí hông khi thân còn thẳng. Bản sửa nhớ hông ở mọi khung hình, nên bắt được cả người gập thân trước rồi hông mới hạ.
+
+## 5. Kết quả trên GMDCSA24
+
+Chạy ngày 30/12/2026 trên MacBook Pro (Apple silicon), `mediapipe==0.10.21`.
+
+| Phiên bản | TP | FN | FP | TN | Đúng | Độ nhạy | Độ đặc hiệu | F1 |
+|---|---|---|---|---|---|---|---|---|
+| Bản đầu | 34 | 45 | 1 | 80 | 71,2% | 43,0% | 98,8% | 59,6% |
+| Bản sửa | 48 | 31 | 4 | 77 | 78,1% | 60,8% | 95,1% | 73,3% |
+
+Số clip ngã phát hiện được theo tình huống:
+
+| Tình huống | Số clip | Bản đầu | Bản sửa |
+|---|---|---|---|
+| Ngã khi đang đứng hoặc đi | 42 | 28 (66,7%) | 33 (78,6%) |
+| Ngã khi đang ngồi | 19 | 1 (5,3%) | 7 (36,8%) |
+| Ngã trước khi đo xong 30 khung hình | 18 | 5 (27,8%) | 8 (44,4%) |
+
+- Bản sửa báo nhầm 4 clip: 3 clip chống đẩy (`Subject 4/ADL/05`, `06`, `07`) và 1 clip nằm sấp xuống giường (`Subject 2/ADL/12`).
+- Cảnh báo đến sau lúc bắt đầu ngã khoảng 2,7 giây (trung vị), chủ yếu do bước chờ 2 giây.
+- Chạy trên máy khác, vài clip có thể cho kết quả khác.
+
+**Hạn chế:** cảnh ngã là đóng, chỉ có 4 người. Bản sửa được nghĩ ra sau khi xem lỗi trên chính bộ dữ liệu này, nên kết quả thực tế có thể thấp hơn.
+
+## 6. Các file
+
+| File | Công dụng |
+|---|---|
+| `nhan_dang_te_nga.py` | Luật giơ tay, cúi người, té ngã cho một người |
+| `te_nga_nhieu_nguoi.py` | Té ngã cho nhiều người (tự tải `pose_landmarker_full.task` ở lần chạy đầu) |
+| `test_gmdcsa24.py` | Test toàn bộ GMDCSA24, xuất CSV |
+| `test_doc_file_npz.py` | Xem nội dung một file `.npz` |
+| `xem_khung_xuong.py` | Xem khung xương tại một thời điểm |
+| `xem_video_khung_xuong.py` | Phát video kèm khung xương (cần `xem_khung_xuong.py`) |
+| `thi_nghiem_te_nga.py` | So sánh các biến thể của luật |
+| `danh_gia_te_nga.py` | Bản đánh giá cũ, đã được `test_gmdcsa24.py` thay thế |
+| `cam_xuc.py` | Bài nhận dạng cảm xúc khuôn mặt (Savchenko 2022) |

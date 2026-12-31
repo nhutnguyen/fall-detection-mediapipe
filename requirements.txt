@@ -1,0 +1,10 @@
+# Python 3.10 - 3.12 (mediapipe 0.10.21 khong co ban cho Python 3.13)
+mediapipe==0.10.21
+emotiefflib==1.1.1
+opencv-python==4.11.0.86
+numpy<2
+pandas
+matplotlib
+scikit-learn
+# Chi can khi dung --tap-trung:
+tensorflow==2.18.1
