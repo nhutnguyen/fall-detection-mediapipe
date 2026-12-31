@@ -1,10 +1,9 @@
 # Chi luu ma nguon, README va danh sach thu vien
 /*
 !/.gitignore
-!/*.py
+!/nhan_dang_te_nga.py
 !/README.MD
 !/requirements.txt
 !/GMDCSA24
 !/videos
 !/test
-!/camxuc.py
