@@ -4,13 +4,53 @@ Môn COSC63090 – Thị giác máy tính. Từ video một người, code tìm 
 
 ## 1. Cài đặt
 
+Chọn **một** trong hai cách. Cần Python 3.10–3.12, vì `mediapipe==0.10.21` không có bản cho Python 3.13.
+
+### Cách 1: venv
+
 ```bash
-python3 -m venv ./venv
+python3.11 -m venv ./venv
 source ./venv/bin/activate
 pip install -r requirements.txt
 ```
+Thoát hoặc xóa môi trường:
+```bash
+deactivate
+```
 
-Chạy mọi lệnh dưới đây tại thư mục `BaiTap01`, sau khi đã `activate`.
+### Cách 2: [Miniconda](https://docs.conda.io/en/latest/miniconda.html) hoặc Anaconda
+
+
+```bash
+conda create -n baitap01 python=3.11 -y
+conda activate baitap01
+python -m pip install -r requirements.txt
+```
+
+Thoát hoặc xóa môi trường:
+
+```bash
+conda deactivate
+conda env remove -n baitap01
+```
+
+### Chỉ chạy phần té ngã
+
+Nếu không cần `cam_xuc.py`, thay dòng `pip install` ở trên bằng bản nhẹ hơn:
+
+```bash
+python -m pip install mediapipe==0.10.21 opencv-python==4.11.0.86 "numpy<2"
+```
+
+Mac dùng chip Intel nên chọn cách này, vì `tensorflow==2.18.1` trong `requirements.txt` không có bản cho máy đó.
+
+### Kiểm tra
+
+```bash
+python -c "import cv2, mediapipe; print(cv2.__version__, mediapipe.__version__)"
+```
+
+Kết quả đúng là `4.11.0 0.10.21`. Chạy mọi lệnh dưới đây tại thư mục `BaiTap01`, sau khi đã `activate`.
 
 ## 2. Dữ liệu test
 

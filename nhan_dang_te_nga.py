@@ -108,12 +108,19 @@ def main():
                 # te nga xet truoc, vi nguoi dang nam cung thoa cui_nguoi()
                 nhan = te_nga(lm, t) or (
                     'GIO TAY' if gio_tay(lm) else ('CUI NGUOI' if cui_nguoi(lm) else ''))
-            mp_draw.draw_landmarks(frame, result.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+
+        # Red: te nga, Orange: nghi te nga, Green: con lai (mau theo thu tu BGR)
+        mau = {'TE NGA': (0, 0, 255), 'NGHI TE NGA': (0, 165, 255)}.get(nhan, (0, 200, 0))
+        if result.pose_landmarks:
+            mp_draw.draw_landmarks(
+                frame, result.pose_landmarks, mp_pose.POSE_CONNECTIONS,
+                landmark_drawing_spec=mp_draw.DrawingSpec(color=mau, thickness=2, circle_radius=3),
+                connection_drawing_spec=mp_draw.DrawingSpec(color=mau, thickness=2))
 
         if nhan != truoc:
             print(time.strftime('%H:%M:%S') if la_camera else f'{t:6.2f}s', nhan or '-')
             truoc = nhan
-        cv2.putText(frame, nhan, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (0, 0, 255), 2)
+        cv2.putText(frame, nhan, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.0, mau, 2)
         if la_camera:
             cv2.imshow('Te nga (q: thoat)', frame)
             if cv2.waitKey(1) & 0xFF == ord('q'):
