@@ -1,6 +1,9 @@
+from pathlib import Path
+
 import numpy as np
 
-FILE = 'ket_qua_test/khung_xuong/Subject2_Fall_23.mp4.npz'
+ROOT_PATH = Path(__file__).resolve().parent.parent     # thu muc BaiTap01
+FILE = ROOT_PATH / 'ket_qua_test' / 'khung_xuong' / 'Subject2_Fall_23.mp4.npz'
 GIAY = 6
 
 d = np.load(FILE)

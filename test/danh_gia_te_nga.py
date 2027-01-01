@@ -1,12 +1,13 @@
 """
-Do nhan_dang_te_nga.py tren bo GMDCSA-24 (79 clip nga, 81 clip sinh hoat). Dat canh nhan_dang_te_nga.py.
-
-  git clone --depth 1 https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos.git GMDCSA24
-  python danh_gia_te_nga.py
+Do nhan_dang_te_nga.py tren bo GMDCSA-24 (79 clip nga, 81 clip sinh hoat).
+  chạy từ thư mục gốc:
+    git clone --depth 1 https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos.git GMDCSA24
+    python test/danh_gia_te_nga.py
 
 Lan dau trich khung xuong (khoang 20 phut tren CPU) va luu lai; cac lan sau chi mat vai chuc giay.
 """
 import statistics
+import sys
 import time
 from pathlib import Path
 
@@ -14,11 +15,13 @@ import cv2
 import mediapipe as mp
 import numpy as np
 
+ROOT_PATH  = Path(__file__).resolve().parent.parent     # thu muc BaiTap01
+sys.path.insert(0, str(ROOT_PATH))                     # de tim thay nhan_dang_te_nga.py o thu muc cha
 import nhan_dang_te_nga as m
 
 # ===== CAU HINH =====
-DU_LIEU = 'GMDCSA24'
-THU_MUC_LUU = 'khung_xuong'
+DU_LIEU = ROOT_PATH / 'GMDCSA24'
+THU_MUC_LUU = ROOT_PATH / 'ket_qua_test' / 'khung_xuong'      # dung chung voi test_gmdcsa24.py
 # ====================
 
 
@@ -62,7 +65,7 @@ def main():
     tep = sorted(Path(DU_LIEU).glob('Subject */*/*.mp4'))
     if not tep:
         raise SystemExit(f'Khong thay clip trong {DU_LIEU}')
-    Path(THU_MUC_LUU).mkdir(exist_ok=True)
+    Path(THU_MUC_LUU).mkdir(parents=True, exist_ok=True)
     clip, t0 = [], time.time()
     for i, f in enumerate(tep, 1):
         luu = Path(THU_MUC_LUU) / ('_'.join(f.parts[-3:]).replace(' ', '') + '.npz')

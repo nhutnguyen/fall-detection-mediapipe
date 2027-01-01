@@ -1,8 +1,8 @@
 """
 Phat hien te nga cho NHIEU NGUOI, chi dung MediaPipe (Tasks API PoseLandmarker).
 
-  python te_nga_nhieu_nguoi.py                 # camera, bam q de dung
-  python te_nga_nhieu_nguoi.py video_vao.mp4   # luu ra video_ra.mp4
+  python test/te_nga_nhieu_nguoi.py                 # camera, bam q de dung
+  python test/te_nga_nhieu_nguoi.py video_vao.mp4   # luu ra video_ra.mp4
 
 Cai dat (Python 3.10 - 3.12):  pip install mediapipe==0.10.21 opencv-python
 """
@@ -13,15 +13,18 @@ import time
 import urllib.request
 import zipfile
 from collections import deque
+from pathlib import Path
 
 import cv2
 import mediapipe as mp
 import numpy as np
 from mediapipe.tasks.python import BaseOptions, vision
 
+ROOT_PATH = Path(__file__).resolve().parent.parent     # thu muc BaiTap01
+
 # ===== CAU HINH =====
 CAMERA_SO = 0
-TEP_RA = 'video_ra.mp4'
+TEP_RA = str(ROOT_PATH / 'video_ra.mp4')
 SO_NGUOI = 6            # so nguoi toi da trong moi lan do
 QUET_LAI = 10           # bao nhieu khung thi quet toan canh mot lan de tim nguoi moi
 CHIA_O = 1              # 1 = o vuong bang chieu cao khung; 2 = o nho gap doi, cho nguoi o xa (cham hon)
@@ -30,7 +33,7 @@ CUA_SO_NGA = 0.7        # hong phai ha nhanh trong bao nhieu giay
 HONG_HA = 0.5           # hong ha it nhat bao nhieu lan chieu dai than
 NAM_YEN = 2.0           # khong day trong bao nhieu giay thi bao TE NGA
 GIU_ID = 3.0            # mat dau bao nhieu giay thi xoa ID
-MO_HINH = 'pose_landmarker_full.task'
+MO_HINH = str(ROOT_PATH / 'pose_landmarker_full.task')
 URL = ('https://storage.googleapis.com/mediapipe-models/pose_landmarker/'
        'pose_landmarker_full/float16/latest/pose_landmarker_full.task')
 # ====================

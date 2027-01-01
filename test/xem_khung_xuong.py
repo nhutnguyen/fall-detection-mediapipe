@@ -1,26 +1,33 @@
 """
 Xem khung hinh va khung xuong MediaPipe tai mot thoi diem cua video. Chi hien cua so, khong luu file.
 
-  python xem_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 6
-  python xem_khung_xuong.py https://vi-du.com/video.mp4 2.5     # link truc tiep toi tep video
+  python test/xem_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 6
+  python test/xem_khung_xuong.py https://vi-du.com/video.mp4 2.5     # link truc tiep toi tep video
 
-Phim:  d / a = toi / lui 1 khung     cach = phat / dung     q hoac Esc = thoat
+Phim:  phai / trai (hoac d / a) = toi / lui 1 khung     cach = phat / dung     q hoac Esc = thoat
 """
 import sys
 from collections import deque
+from pathlib import Path
 
 import cv2
 import mediapipe as mp
 import numpy as np
 
+ROOT_PATH = Path(__file__).resolve().parent.parent     # thu muc BaiTap01
+
 # ===== CAU HINH =====
-VIDEO = 'GMDCSA24/Subject 1/Fall/10.mp4'    # dung khi khong truyen tham so
+VIDEO = str(ROOT_PATH / 'GMDCSA24/Subject 1/Fall/10.mp4')    # dung khi khong truyen tham so
 GIAY = 0.0
 CAO_HIEN = 540          # chieu cao moi khung tren man hinh (pixel)
 RONG_TOI_DA = 1500      # chieu rong toi da cua ca cua so
 CHAY_DA = 1.0           # chay Pose truoc thoi diem can xem bao nhieu giay, de theo vet on dinh
 NHO_LUI = 300           # lui lai duoc toi da bao nhieu khung
 # ====================
+
+# Ma phim mui ten cua cv2.waitKeyEx, theo thu tu: macOS, Linux, Windows
+MUI_TEN_TRAI = (63234, 65361, 2424832)
+MUI_TEN_PHAI = (63235, 65363, 2555904)
 
 DIEM_CHINH = {11: 'vai T', 12: 'vai P', 23: 'hong T', 24: 'hong P'}     # cac diem luat te nga dung
 mp_pose = mp.solutions.pose
@@ -65,7 +72,7 @@ def xem(video, giay):
     dich = int(giay * fps)
     cap.set(cv2.CAP_PROP_POS_FRAMES, max(0, dich - int(CHAY_DA * fps)))
     k = int(cap.get(cv2.CAP_PROP_POS_FRAMES)) - 1       # so thu tu khung vua doc
-    nho, vi_tri, phat, cua_so = deque(maxlen=NHO_LUI), -1, False, 'Khung xuong (d/a: toi/lui, cach: phat, q: thoat)'
+    nho, vi_tri, phat, cua_so = deque(maxlen=NHO_LUI), -1, False, 'Khung xuong (phai/trai: toi/lui, cach: phat, q: thoat)'
 
     with mp_pose.Pose(min_detection_confidence=0.5, min_tracking_confidence=0.5) as pose:
         def doc_tiep():
@@ -84,14 +91,15 @@ def xem(video, giay):
 
         while True:
             cv2.imshow(cua_so, nho[vi_tri])                      # vi_tri = -1 la khung moi nhat
-            phim = cv2.waitKey(max(1, int(1000 / fps)) if phat else 50) & 0xFF
+            ma = cv2.waitKeyEx(max(1, int(1000 / fps)) if phat else 50)      # waitKeyEx moi nhan du ma phim mui ten
+            phim = ma & 0xFF
             if phim in (ord('q'), 27) or cv2.getWindowProperty(cua_so, cv2.WND_PROP_VISIBLE) < 1:
                 break
             if phim == ord(' '):
                 phat = not phat
-            elif phim == ord('a'):
+            elif phim == ord('a') or ma in MUI_TEN_TRAI:
                 phat, vi_tri = False, max(-len(nho), vi_tri - 1)
-            if phim == ord('d') or phat:
+            if phim == ord('d') or ma in MUI_TEN_PHAI or phat:
                 if vi_tri < -1:
                     vi_tri += 1
                 elif not doc_tiep():

@@ -1,5 +1,10 @@
 # Bài tập 01 – Phát hiện té ngã bằng MediaPipe Pose
 
+
+[Git đã bao gồm Videos - https://github.com/nhutnguyen/fall-detection-mediapipe](https://github.com/nhutnguyen/fall-detection-mediapipe.git)
+
+[Video Testing - GMDCSA24](https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fall-Detection-in-Videos.git)
+
 Môn COSC63090 – Thị giác máy tính. Từ video một người, code tìm khung xương bằng MediaPipe Pose rồi dùng luật tự viết để báo `TE NGA`.
 
 ## 1. Cài đặt
@@ -88,18 +93,18 @@ git clone --depth 1 https://github.com/ekramalam/GMDCSA24-A-Dataset-for-Human-Fa
 ### Nhận dạng té ngã trên một video
 
 ```bash
-python nhan_dang_te_nga.py "GMDCSA24/Subject 2/Fall/23.mp4"      # lưu ra video_ra.mp4
+python nhan_dang_te_nga.py "GMDCSA24/Subject 2/Fall/23.mp4"      # hiện cửa sổ, không lưu file
 python nhan_dang_te_nga.py                                       # camera, bấm q để dừng
-python te_nga_nhieu_nguoi.py "GMDCSA24/Subject 2/Fall/23.mp4"    # bản nhiều người
+python test/te_nga_nhieu_nguoi.py "GMDCSA24/Subject 2/Fall/23.mp4"    # bản nhiều người
 ```
 
-Người trong video cần đứng thẳng trong 30 khung hình đầu để code đo `KC_DUNG_THANG` (chỉ áp dụng cho `nhan_dang_te_nga.py`). Hai file cùng ghi ra `video_ra.mp4`, lần chạy sau ghi đè lần trước.
+Người trong video cần đứng thẳng trong 30 khung hình đầu để code đo `KC_DUNG_THANG` (chỉ áp dụng cho `nhan_dang_te_nga.py`). Bấm phím cách để dừng / phát, `q` để thoát. Riêng `te_nga_nhieu_nguoi.py` vẫn lưu kết quả ra `video_ra.mp4`.
 
 ### Test trên toàn bộ GMDCSA24
 
 ```bash
-python test_gmdcsa24.py               # lần đầu vài phút, các lần sau vài giây
-python test_gmdcsa24.py --lam-moi     # trích lại khung xương từ đầu
+python test/test_gmdcsa24.py               # lần đầu vài phút, các lần sau vài giây
+python test/test_gmdcsa24.py --lam-moi     # trích lại khung xương từ đầu
 ```
 
 Kết quả nằm trong `ket_qua_test/`:
@@ -112,39 +117,39 @@ Chạy bằng pytest (kiểm tra đủ clip và số liệu nhất quán, không
 
 ```bash
 pip install pytest
-python -m pytest test_gmdcsa24.py
+python -m pytest test/test_gmdcsa24.py
 ```
 
 ### Xem khung xương trực tiếp, không lưu file
 
 ```bash
-python xem_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 6          # dừng ở giây 6
-python xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4"      # phát cả video
-python xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 3 6  # phát từ giây 3 đến giây 6
+python test/xem_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 6          # dừng ở giây 6
+python test/xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4"      # phát cả video
+python test/xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 3 6  # phát từ giây 3 đến giây 6
 ```
 
 | Phím | `xem_khung_xuong.py` | `xem_video_khung_xuong.py` |
 |---|---|---|
 | Cách | Phát / dừng | Dừng / phát |
-| `d` | Tới 1 khung hình | Tới 1 khung hình (khi đang dừng) |
-| `a` | Lùi 1 khung hình | – |
+| `→` hoặc `d` | Tới 1 khung hình | Tới 1 khung hình (chỉ `d`, khi đang dừng) |
+| `←` hoặc `a` | Lùi 1 khung hình | – |
 | `r` | – | Phát lại |
 | `q`, Esc | Thoát | Thoát |
 
 ### Đọc một file `.npz`
 
 ```bash
-python test_doc_file_npz.py
+python test/test_doc_file_npz.py
 ```
 
 Đổi clip và số giây bằng `FILE` và `GIAY` ở đầu file. Cần chạy `test_gmdcsa24.py` trước. Trong file có `a` dạng (số khung hình, 33 điểm, x và y) và `fps`. Tọa độ là tỉ lệ so với kích thước ảnh, y càng lớn thì càng thấp; `NaN` là khung hình không thấy người.
 
 ### Thí nghiệm vai trò từng bước của luật
 
-Trong `thi_nghiem_te_nga.py`, đặt `THU_MUC_LUU = 'ket_qua_test/khung_xuong'` để dùng lại khung xương đã trích, rồi chạy:
+Dùng lại khung xương trong `ket_qua_test/khung_xuong`, nên cần chạy `test_gmdcsa24.py` trước:
 
 ```bash
-python thi_nghiem_te_nga.py
+python test/thi_nghiem_te_nga.py
 ```
 
 ## 4. Luật té ngã
@@ -182,12 +187,41 @@ Số clip ngã phát hiện được theo tình huống:
 
 | File | Công dụng |
 |---|---|
-| `nhan_dang_te_nga.py` | Luật giơ tay, cúi người, té ngã cho một người |
-| `te_nga_nhieu_nguoi.py` | Té ngã cho nhiều người (tự tải `pose_landmarker_full.task` ở lần chạy đầu) |
-| `test_gmdcsa24.py` | Test toàn bộ GMDCSA24, xuất CSV |
-| `test_doc_file_npz.py` | Xem nội dung một file `.npz` |
-| `xem_khung_xuong.py` | Xem khung xương tại một thời điểm |
-| `xem_video_khung_xuong.py` | Phát video kèm khung xương (cần `xem_khung_xuong.py`) |
-| `thi_nghiem_te_nga.py` | So sánh các biến thể của luật |
-| `danh_gia_te_nga.py` | Bản đánh giá cũ, đã được `test_gmdcsa24.py` thay thế |
-| `cam_xuc.py` | Bài nhận dạng cảm xúc khuôn mặt (Savchenko 2022) |
+| `nhan_dang_te_nga.py` | Luật cúi người, té ngã cho một người |
+| `test/te_nga_nhieu_nguoi.py` | Té ngã cho nhiều người (tự tải `pose_landmarker_full.task` ở lần chạy đầu) |
+| `test/test_gmdcsa24.py` | Test toàn bộ GMDCSA24, xuất CSV |
+| `test/test_doc_file_npz.py` | Xem nội dung một file `.npz` |
+| `test/xem_khung_xuong.py` | Xem khung xương tại một thời điểm |
+| `test/xem_video_khung_xuong.py` | Phát video kèm khung xương (cần `xem_khung_xuong.py`) |
+| `test/thi_nghiem_te_nga.py` | So sánh các biến thể của luật |
+| `test/danh_gia_te_nga.py` | Bản đánh giá cũ, đã được `test_gmdcsa24.py` thay thế |
+
+Lệnh mẫu cho từng file, chạy tại thư mục gốc của dự án:
+
+```bash
+# Té ngã cho một người
+python nhan_dang_te_nga.py "GMDCSA24/Subject 2/Fall/23.mp4"
+
+# Té ngã cho nhiều người
+python test/te_nga_nhieu_nguoi.py "GMDCSA24/Subject 2/Fall/23.mp4"
+
+# Test toàn bộ GMDCSA24
+python test/test_gmdcsa24.py
+
+# Xem nội dung một file .npz (chạy test_gmdcsa24.py trước)
+python test/test_doc_file_npz.py
+
+# Xem khung xương từ đầu video, hoặc tại giây 6
+python test/xem_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4"
+python test/xem_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 6
+
+# Phát video kèm khung xương: cả video, hoặc từ giây 3 đến giây 6
+python test/xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4"
+python test/xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 3 6
+
+# So sánh các biến thể của luật (chạy test_gmdcsa24.py trước)
+python test/thi_nghiem_te_nga.py
+
+# Bản đánh giá cũ
+python test/danh_gia_te_nga.py
+```

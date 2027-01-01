@@ -1,9 +1,9 @@
 """
 Phat video kem khung xuong MediaPipe tren cua so, khong luu file. Dat canh xem_khung_xuong.py.
 
-  python xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4"         # phat ca video
-  python xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 3       # phat tu giay 3 den het
-  python xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 3 6     # phat tu giay 3 den giay 6
+  python test/xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4"         # phat ca video
+  python test/xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 3       # phat tu giay 3 den het
+  python test/xem_video_khung_xuong.py "GMDCSA24/Subject 2/Fall/23.mp4" 3 6     # phat tu giay 3 den giay 6
 
 Phim:  cach = dung / phat     d = toi 1 khung (khi dung)     r = phat lai     q hoac Esc = thoat
 """
@@ -12,10 +12,10 @@ import time
 
 import cv2
 
-from xem_khung_xuong import dung_view, mp_pose
+from xem_khung_xuong import ROOT_PATH, dung_view, mp_pose
 
 # ===== CAU HINH =====
-VIDEO = 'GMDCSA24/Subject 2/ADL/23.mp4'    # dung khi khong truyen tham so
+VIDEO = str(ROOT_PATH / 'GMDCSA24/Subject 2/ADL/23.mp4')    # dung khi khong truyen tham so
 TOC_DO = 1.0            # 0.5 = cham mot nua, 2.0 = nhanh gap doi
 BO_KHUNG = True         # True = bo bot khung khi may khong kip, de giu dung toc do
 # ====================

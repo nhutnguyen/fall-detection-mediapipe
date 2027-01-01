@@ -1,6 +1,6 @@
 """
 Cac thi nghiem trong bao cao: vai tro tung buoc cua luat, ket qua tung nguoi, chon nguong cheo theo nguoi.
-Chay danh_gia_te_nga.py truoc (de co thu muc khung_xuong), roi:  python thi_nghiem_te_nga.py
+Chay test/test_gmdcsa24.py truoc (de co khung xuong), roi:  python test/thi_nghiem_te_nga.py
 """
 import itertools
 import re
@@ -8,8 +8,10 @@ from pathlib import Path
 
 import numpy as np
 
+ROOT_PATH = Path(__file__).resolve().parent.parent     # thu muc BaiTap01
+
 # ===== CAU HINH =====
-THU_MUC_LUU = 'khung_xuong'
+THU_MUC_LUU = ROOT_PATH / 'ket_qua_test' / 'khung_xuong'
 NGUONG_HONG = [0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1.0]   # cac gia tri HONG_HA de thu
 NGUONG_YEN = [0.5, 1.0, 1.5, 2.0]                   # cac gia tri NAM_YEN (giay)
 NGUONG_CUA_SO = [0.7, 1.0, 1.5]                     # cac gia tri CUA_SO_NGA (giay)
@@ -69,7 +71,7 @@ def in_ra(ten, k):
 def main():
     clip = doc()
     if not clip:
-        raise SystemExit('Chua co khung_xuong: chay danh_gia_te_nga.py truoc')
+        raise SystemExit('Chua co khung xuong: chay test/test_gmdcsa24.py truoc')
     print(len(clip), 'clip\n')
     for ten, kieu in (('Chi than gap 2 giay', 'gap'), ('Du ba buoc, ban dau', 'dau'), ('Du ba buoc, ban sua', 'sua')):
         in_ra(ten, dem(clip, [te_nga(c, kieu) for c in clip]))

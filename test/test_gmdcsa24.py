@@ -1,10 +1,10 @@
 """
 Test nhan_dang_te_nga.py tren toan bo thu muc GMDCSA24 va xuat so lieu.
-Dat canh nhan_dang_te_nga.py, roi:
+Chay tai thu muc BaiTap01:
 
-  python test_gmdcsa24.py                        # dung thu muc GMDCSA24 ben canh
-  python test_gmdcsa24.py /duong/dan/GMDCSA24    # thu muc khac
-  python test_gmdcsa24.py --lam-moi              # trich lai khung xuong tu dau
+  python test/test_gmdcsa24.py                        # dung thu muc BaiTap01/GMDCSA24
+  python test/test_gmdcsa24.py /duong/dan/GMDCSA24    # thu muc khac
+  python test/test_gmdcsa24.py --lam-moi              # trich lai khung xuong tu dau
 
 Ket qua trong ket_qua_test/:
   chi_tiet.csv   moi dong 1 clip: nhan that, ket qua doan, luc bao dong
@@ -22,12 +22,13 @@ import cv2
 import mediapipe as mp
 import numpy as np
 
+ROOT_PATH = Path(__file__).resolve().parent.parent     # thu muc BaiTap01
+sys.path.insert(0, str(ROOT_PATH))                     # de tim thay nhan_dang_te_nga.py o thu muc cha
 import nhan_dang_te_nga as m
 
 # ===== CAU HINH =====
-GOC = Path(__file__).resolve().parent
-DU_LIEU = GOC / 'GMDCSA24'
-THU_MUC_RA = GOC / 'ket_qua_test'
+DU_LIEU = ROOT_PATH / 'GMDCSA24'
+THU_MUC_RA = ROOT_PATH / 'ket_qua_test'
 SO_TIEN_TRINH = 4                    # so clip xu ly cung luc; giam neu may cham hoac nong
 BAN = {'ban_dau': False, 'ban_sua': True}   # ten -> gia tri NHO_MOI_KHUNG
 # ====================
